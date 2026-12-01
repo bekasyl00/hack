@@ -1,0 +1,19 @@
+{
+  "name": "everyday-hackathon-starter",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": ">=22" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "node scripts/workspaces.mjs dev",
+    "dev:api": "npm run dev -w @everyday/api",
+    "db:migrate": "npm run db:migrate -w @everyday/api",
+    "typecheck": "node scripts/workspaces.mjs typecheck",
+    "build": "node scripts/workspaces.mjs build",
+    "test": "node scripts/workspaces.mjs test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6"
+  }
+}

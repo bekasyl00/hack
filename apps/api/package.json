@@ -1,0 +1,21 @@
+{
+  "name": "@everyday/api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.js",
+    "db:migrate": "tsx src/migrate.ts",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@everyday/contracts": "1.0.0",
+    "@fastify/cookie": "^11.0.2",
+    "dotenv": "^16.6.1",
+    "fastify": "^5.6.2",
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": { "@types/node": "^24.10.1", "@types/sql.js": "^1.4.9" }
+}

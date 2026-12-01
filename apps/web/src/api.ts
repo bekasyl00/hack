@@ -1,23 +1,16 @@
 import { dictionaries, type Locale } from "./i18n";
-export type User = { id: string; email: string };
-export type Point = { lat: number; lng: number };
-export type Message = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  createdAt: string;
-};
-type Input = {
-  text: string;
-  locale: Locale;
-  conversationId?: string;
-  location?: Point;
-};
-type Pair = {
-  conversationId: string;
-  userMessage: Message;
-  assistantMessage: Message;
-};
+import type {
+  ChatInput,
+  ChatResponse,
+  Message as ContractMessage,
+  Point as ContractPoint,
+  User as ContractUser,
+} from "@everyday/contracts";
+export type User = ContractUser;
+export type Point = ContractPoint;
+export type Message = ContractMessage;
+type Input = ChatInput;
+type Pair = ChatResponse;
 type Credentials = { email: string; password: string };
 interface Client {
   me(): Promise<User>;

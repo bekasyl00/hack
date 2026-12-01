@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@everyday/contracts": "1.0.0",
     "@fontsource/manrope": "^5.3.0",
     "@lucide/vue": "^1.85.0",
     "leaflet": "^1.9.4",
