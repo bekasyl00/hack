@@ -23,8 +23,24 @@ const email = ref(""),
   visible = ref(false),
   busy = ref(false),
   error = ref("");
+const attempted = ref(false);
+const emailInput = ref<HTMLInputElement>();
+const passwordInput = ref<HTMLInputElement>();
+const emailIssue = computed(() => {
+  if (!email.value) return "emailRequired";
+  return emailInput.value?.validity.typeMismatch ? "emailInvalid" : "";
+});
+const passwordIssue = computed(() => {
+  if (!password.value) return "passwordRequired";
+  return register.value && password.value.length < 8 ? "passwordHint" : "";
+});
 async function submit() {
   if (busy.value) return;
+  attempted.value = true;
+  if (emailIssue.value || passwordIssue.value) {
+    (emailIssue.value ? emailInput : passwordInput).value?.focus();
+    return;
+  }
   busy.value = true;
   error.value = "";
   try {
@@ -56,11 +72,16 @@ async function submit() {
         <div class="auth-symbol"><Compass /></div>
         <h1>{{ t(register ? "authTitle" : "loginTitle") }}</h1>
         <p class="muted">{{ t(register ? "intro" : "loginIntro") }}</p>
-        <form @submit.prevent="submit">
+        <form novalidate @input="error = ''" @submit.prevent="submit">
           <label for="email">{{ t("email") }}</label>
           <div class="input">
             <Mail /><input
               id="email"
+              ref="emailInput"
+              :aria-invalid="attempted && !!emailIssue"
+              :aria-describedby="
+                attempted && emailIssue ? 'email-error' : undefined
+              "
               v-model.trim="email"
               type="email"
               autocomplete="email"
@@ -68,10 +89,18 @@ async function submit() {
               placeholder="name@example.com"
             />
           </div>
+          <p v-if="attempted && emailIssue" id="email-error" role="alert">
+            {{ t(emailIssue) }}
+          </p>
           <label for="password">{{ t("password") }}</label>
           <div class="input">
             <LockKeyhole /><input
               id="password"
+              ref="passwordInput"
+              :aria-invalid="attempted && !!passwordIssue"
+              :aria-describedby="
+                attempted && passwordIssue ? 'password-error' : undefined
+              "
               v-model="password"
               :type="visible ? 'text' : 'password'"
               :minlength="register ? 8 : 1"
@@ -87,6 +116,9 @@ async function submit() {
               <component :is="visible ? EyeOff : Eye" />
             </button>
           </div>
+          <p v-if="attempted && passwordIssue" id="password-error" role="alert">
+            {{ t(passwordIssue) }}
+          </p>
           <p v-if="error" role="alert">{{ t(error) }}</p>
           <button class="primary" :disabled="busy">
             {{ t(busy ? "working" : register ? "register" : "login")

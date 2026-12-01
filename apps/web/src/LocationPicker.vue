@@ -67,10 +67,13 @@ function locate() {
 }
 onMounted(() => {
   dialog.value!.showModal();
-  map = L.map(surface.value!).setView(
+  map = L.map(surface.value!, { zoomControl: false }).setView(
     props.point ? [props.point.lat, props.point.lng] : [51.13, 71.43],
     12,
   );
+  L.control
+    .zoom({ zoomInTitle: t("zoomIn"), zoomOutTitle: t("zoomOut") })
+    .addTo(map);
   L.tileLayer(
     import.meta.env.VITE_TILE_URL ||
       "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
