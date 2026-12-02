@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/server.js",
-    "db:migrate": "tsx src/migrate.ts",
-    "test": "tsx --test test/*.test.ts"
+    "dev": "node --watch src/server.js",
+    "build": "node --check src/assistant.js && node --check src/db.js && node --check src/migrate.js && node --check src/server.js",
+    "typecheck": "npm run build",
+    "start": "node src/server.js",
+    "db:migrate": "node src/migrate.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@everyday/contracts": "1.0.0",
@@ -16,6 +16,5 @@
     "dotenv": "^16.6.1",
     "fastify": "^5.6.2",
     "sql.js": "^1.13.0"
-  },
-  "devDependencies": { "@types/node": "^24.10.1", "@types/sql.js": "^1.4.9" }
+  }
 }

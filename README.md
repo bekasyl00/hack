@@ -1,6 +1,6 @@
 # Everyday starter
 
-Local TypeScript + Node.js starter for an Everyday hackathon project. It contains a Fastify API, shared Zod contracts, SQLite persistence (SQL.js), cookie sessions and a local-only assistant mock. No paid model calls are configured.
+Local Node.js starter for an Everyday hackathon project. The API implementation and tests are JavaScript running directly on Node.js; the shared Zod contracts and Vue frontend use TypeScript. It contains a Fastify API, SQLite persistence (SQL.js), cookie sessions and a local-only assistant mock. No paid model calls are configured.
 
 ## Requirements
 

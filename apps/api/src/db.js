@@ -1,31 +1,32 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { config } from 'dotenv';
-import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
+const fs = require('node:fs');
+const path = require('node:path');
+const { config } = require('dotenv');
+const initSqlJs = require('sql.js');
 
 const repoRoot = path.resolve(__dirname, '../../../');
 config({ path: path.join(repoRoot, '.env') });
 
-let database: Database;
+let database;
 let initialized = false;
-let SQL: SqlJsStatic;
 let dbPath = '';
 
-function persist(): void {
+function persist() {
   if (!initialized || !dbPath) return;
   fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
   fs.writeFileSync(dbPath, database.export());
 }
 
-export async function openDatabase(filePath = process.env.DATABASE_PATH ?? './data/everyday.sqlite'): Promise<void> {
+async function openDatabase(filePath = process.env.DATABASE_PATH ?? './data/everyday.sqlite') {
   dbPath = filePath === ':memory:' ? '' : path.isAbsolute(filePath) ? filePath : path.resolve(repoRoot, filePath);
-  SQL = await initSqlJs();
-  database = dbPath && fs.existsSync(dbPath) ? new SQL.Database(new Uint8Array(fs.readFileSync(dbPath))) : new SQL.Database();
+  const SQL = await initSqlJs();
+  database = dbPath && fs.existsSync(dbPath)
+    ? new SQL.Database(new Uint8Array(fs.readFileSync(dbPath)))
+    : new SQL.Database();
   initialized = true;
   migrateDatabase();
 }
 
-export function migrateDatabase(): void {
+function migrateDatabase() {
   database.run(`PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at TEXT NOT NULL);
@@ -37,15 +38,38 @@ export function migrateDatabase(): void {
   persist();
 }
 
-export function run(sql: string, params: unknown[] = []): void { database.run(sql, params as never[]); persist(); }
-export function get<T>(sql: string, params: unknown[] = []): T | undefined {
-  const stmt = database.prepare(sql);
-  try { stmt.bind(params as never[]); return stmt.step() ? stmt.getAsObject() as T : undefined; }
-  finally { stmt.free(); }
+function run(sql, params = []) {
+  database.run(sql, params);
+  persist();
 }
-export function all<T>(sql: string, params: unknown[] = []): T[] {
+
+function get(sql, params = []) {
   const stmt = database.prepare(sql);
-  try { stmt.bind(params as never[]); const rows: T[] = []; while (stmt.step()) rows.push(stmt.getAsObject() as T); return rows; }
-  finally { stmt.free(); }
+  try {
+    stmt.bind(params);
+    return stmt.step() ? stmt.getAsObject() : undefined;
+  } finally {
+    stmt.free();
+  }
 }
-export function closeDatabase(): void { if (initialized) { persist(); database.close(); initialized = false; } }
+
+function all(sql, params = []) {
+  const stmt = database.prepare(sql);
+  try {
+    stmt.bind(params);
+    const rows = [];
+    while (stmt.step()) rows.push(stmt.getAsObject());
+    return rows;
+  } finally {
+    stmt.free();
+  }
+}
+
+function closeDatabase() {
+  if (!initialized) return;
+  persist();
+  database.close();
+  initialized = false;
+}
+
+module.exports = { openDatabase, migrateDatabase, run, get, all, closeDatabase };
